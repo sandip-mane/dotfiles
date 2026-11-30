@@ -6,7 +6,7 @@ gitclean() {
 
   local worktree
   for worktree in ${(f)"$(git worktree list --porcelain | sed -n 's/^worktree //p' | tail -n +2)"}; do
-    if [ -f "$worktree/bin/rails" ]; then
+    if [ -f "$worktree/bin/rails" ] && [ -f "$worktree/config/database.yml" ]; then
       echo "Dropping database for $worktree"
       (cd "$worktree" && bin/rails db:drop) || { echo "Skipping $worktree: db:drop failed"; continue; }
     fi
