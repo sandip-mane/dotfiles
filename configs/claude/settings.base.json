@@ -49,8 +49,24 @@
     "command": "bash \"$HOME/.claude/statusline.sh\""
   },
   "enabledPlugins": {
+    "neeto@neeto-skills-hub": true,
     "ruby-lsp@claude-plugins-official": true,
+    "san@san-local": true,
     "superpowers@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {
+    "neeto-skills-hub": {
+      "source": {
+        "source": "github",
+        "repo": "neetozone/neeto-skills-hub"
+      }
+    },
+    "san-local": {
+      "source": {
+        "source": "directory",
+        "path": "__DOTFILES__/configs/claude/san-marketplace"
+      }
+    }
   },
   "tui": "default",
   "voice": {

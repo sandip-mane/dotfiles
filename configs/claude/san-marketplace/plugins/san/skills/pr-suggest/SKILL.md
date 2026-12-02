@@ -1,9 +1,9 @@
 ---
-name: pr-submit-feedback
+name: pr-suggest
 description: Use when asked to post PR review findings to GitHub as inline comments, or to send some or all findings from a review report in the conversation to a pull request.
 ---
 
-# PR Submit Feedback
+# PR Suggest
 
 Turn findings from a review report into **one** GitHub review with inline comments. Readers are the PR author (often a bot) and teammates, so each comment must make sense without the chat review.
 
@@ -18,7 +18,7 @@ Arguments select findings from the most recent review report in the conversation
 | Numbers plus a note, e.g. `1,2 skip the test nits` | Those findings, adjusted by the note |
 | No arguments | Nothing yet: list the report's findings as a numbered one-line summary and ask which to send |
 
-When no report exists in the conversation, ask the user for the findings or run pr-review first.
+When no report exists in the conversation, ask the user for the findings or run san:pr-review first.
 
 ## Review shape
 

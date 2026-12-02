@@ -13,7 +13,7 @@ Review a change for correctness, authorization, reuse, convention adherence, and
 
 **Green CI is not evidence of correctness.** Tests frequently pass because they avoid the broken path. Look for what the tests *don't* exercise; that gap is often the finding.
 
-**The convention lives in the codebase, not in your training data.** Judge the change against its neighbours, not against generic best practice.
+**The convention lives in the codebase, not in your training data.** Judge the change against its neighbours, not against generic best practice. But a pattern the diff copies from a neighbour still has to justify itself. When the neighbour is redundant, the finding covers both.
 
 ## Before you start
 
@@ -30,6 +30,8 @@ gh pr diff <N>
 
 If the body references an issue (`Fixes #NNNN`), read it. The stated intent is what you check completeness against — a PR titled "build API and CLI" that ships only the API half is a finding no amount of line-by-line reading will surface.
 
+Read what reviewers have already said: `gh api repos/<o>/<r>/pulls/<N>/reviews`, `.../pulls/<N>/comments` and `.../issues/<N>/comments`. Don't present a point someone has already raised as new. Mark it "already raised by @x", and add only what your review adds to it (for example, executed proof). An unresolved human comment is context for the review, not something to repeat.
+
 If the body says the change depends on unmerged PRs in other repos (e.g. "Depends on neetozone/neeto-foo-nano#123"), read those diffs and **review the web PR as if they were merged and released**. Everyone knows the dependency gems still need releasing and bumping. So don't report a missing gem bump, failing tests or red CI caused by the pinned old version, or behaviour that only breaks on the old version. Before running probes, point the Gemfile at the dependency branch, or work out from the dependency's diff what the code would do. A finding counts only if it still holds once the dependencies land.
 
 Then **check out the branch into a worktree**. Never use `gh pr checkout` or `git checkout` in the user's repo. It may have uncommitted work, a running server, or a branch they're in the middle of.
@@ -43,9 +45,14 @@ To review a branch instead of a PR, run `git fetch origin <branch>` and use `ori
 
 To review "the current diff", review it in place. The change is the uncommitted work itself, so there's nothing to check out.
 
-The worktree only contains tracked files. Copy in the gitignored files the app needs to boot and run tests, such as `.env*`, `config/master.key` and `config/database.yml`. Install dependencies (`node_modules`, `vendor/bundle`) in the worktree. Symlinking them from the main checkout is fine only if the diff doesn't touch the lockfile.
+The worktree only contains tracked files. Copy in the gitignored files the app needs to boot and run tests, such as `.env*`, `config/master.key` and `config/database.yml`.
 
-If the diff changes the schema, give the worktree its own test database so the shared one keeps the base branch's schema. Rename the database in the worktree's copy of `config/database.yml` (e.g. `<name>_pr_<N>`), then run `bin/rails db:test:prepare`. Write the name down, because Step 6 drops it.
+Compare the branch against the main checkout's working tree, not against the PR's base: `git diff --quiet HEAD <FETCH_HEAD> -- Gemfile.lock yarn.lock db/schema.rb` run in the main checkout.
+- Lockfiles identical → reuse the main checkout's gems with `BUNDLE_PATH=<main>/vendor/bundle` rather than symlinking (a tracked `vendor/bundle/` turns `ln -s` into a nested link). Otherwise `bundle install` into the worktree.
+- Don't symlink `node_modules` for linting. Lint plugins resolve repo files relative to their own location, which points back at the base checkout and gives false results. Install, or lint from the main checkout with the branch's files.
+- Schema differs → use a separate test database, as described below. Never run `db:test:prepare` against the shared database.
+
+If the schema differs, give the worktree its own test database so the shared one keeps the main checkout's schema. Rename the database in the worktree's copy of `config/database.yml` (e.g. `<name>_pr_<N>`), then run `bin/rails db:test:prepare`. Write the name down, because Step 6 drops it.
 
 **From here on, every command runs in the worktree and every file path points under it.** Shell variables don't persist between tool calls, so use the absolute worktree path literally: `cd <wt> && …`, `git -C <wt> …`, and `Read <wt>/app/...`. Reading a file under the main repo path shows you the base branch, not the PR.
 
@@ -112,6 +119,7 @@ The highest-value pass.
 - **Can these two files become one?** Two partials or components with identical bodies — one should call the other.
 - **Dead code.** Private methods never called; names that promise something the body doesn't do.
 - **Needless indirection.** Locals assigned once and used once; instance variables no view reads; methods that mutate state as a side effect after the fact instead of joining the chain.
+- **Defensive no-ops.** For every `.to_s`, `.to_i`, `&.`, `|| ""`, `.presence`, `Array()`, `rescue nil` or nil-guard the diff adds, find out whether it ever changes the result. Check the column's `null:`/`default:` in the schema, the method's return type, and whether whatever receives the value (renderer, serializer, `where`, template) already handles nil. If it never changes the result, flag it. If the diff copies it from neighbouring lines, flag those lines too.
 - **Wrong altitude.** Business logic, formatting, or SQL sitting in a controller action or a view.
 
 Frame each as *"X already exists at `file:line` — use it"* or *"this is a verbatim copy of `file:line` — extract it"*. A reuse finding without a pointer to the existing code is not actionable.
@@ -177,7 +185,7 @@ class ZzProbeTest < ActionDispatch::IntegrationTest
 end
 ```
 
-Adapt the harness to the stack — the shape is the same everywhere: minimal fixture, one call, print the raw result.
+Adapt the harness to the stack — the shape is the same everywhere: minimal fixture, one call, print the raw result. For services, jobs and mailers use `ActiveSupport::TestCase` (add `ActionMailer::TestHelper` and run `perform_enqueued_jobs` inside `Sidekiq::Testing.inline!` to see the rendered email).
 
 | Suspicion | Probe |
 |---|---|
@@ -186,6 +194,7 @@ Adapt the harness to the stack — the shape is the same everywhere: minimal fix
 | Authorization asymmetry | Run the same non-member probe against both sibling endpoints and compare |
 | N+1 / wasted preload | Assert on query count, or tail the log for repeated queries |
 | Unguarded parse | Seed the malformed value, then call |
+| Change looks untested | Revert the changed line in the worktree, rerun the related tests, restore it. Still green = untested; quote the summary line |
 
 **Print, don't assert.** A passing assertion of the wrong expectation proves nothing. Read real output and quote it literally in the report:
 
@@ -229,7 +238,7 @@ Never leave probe files, a review worktree, or a review database behind.
 
 ## Step 7: Report
 
-Report in the chat by default. Only post to GitHub if asked; when asked, **REQUIRED SUB-SKILL:** use pr-submit-feedback.
+Report in the chat by default. Only post to GitHub if asked; when asked, **REQUIRED SUB-SKILL:** use san:pr-suggest. To approve the PR, with or without findings, use san:pr-approve.
 
 1. One line: what was reviewed, that you checked it out in a worktree and ran probes, and the linter status.
 2. `## Blocking` — numbered. Each: a title ending in **— verified**, the `file:line` and code, why it's wrong (citing the `file:line` in the dependency/guard/model that proves it), the literal probe output, and the fix.
@@ -257,6 +266,7 @@ Rules for the write-up:
 - Approving a fix because its output looks right, without asking whether it lives where the data is written → Pass A, source of truth.
 - Concluding "tests pass, so it works" → find the path the tests avoid.
 - Zero reuse findings in a change that adds a namespace parallel to an existing one → you have not compared them.
+- Accepting a new line because "the lines next to it do the same" → check whether that shared pattern does anything (Pass B, defensive no-ops).
 
 ## Rationalizations
 

@@ -1,0 +1,11 @@
+{
+  "name": "san-local",
+  "owner": { "name": "Sandip Mane" },
+  "plugins": [
+    {
+      "name": "san",
+      "source": "./plugins/san",
+      "description": "Personal PR review, suggest and approve skills."
+    }
+  ]
+}

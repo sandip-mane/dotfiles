@@ -31,7 +31,10 @@ else
 fi
 
 OUT="$TMPDIR_/settings.json"
-jq -s '.[0] * (.[1] | '"$PRESERVE"' | with_entries(select(.value != null)))' "$BASE" "$LIVE" > "$OUT"
+jq -s --arg dotfiles "$DOTFILES" \
+  '(.[0] * (.[1] | '"$PRESERVE"' | with_entries(select(.value != null))))
+   | .extraKnownMarketplaces["san-local"].source.path |= sub("^__DOTFILES__"; $dotfiles)' \
+  "$BASE" "$LIVE" > "$OUT"
 
 if [ -f "$TARGET" ] && cmp -s "$OUT" "$TARGET"; then
   exit 0
