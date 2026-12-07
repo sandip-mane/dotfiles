@@ -76,3 +76,7 @@
     bar: bar_value)
     .transform(first_arg, second_arg).commit
   ```
+
+## Translation rules (neetozone repos)
+- Add, change or remove translation strings only in the `en` and `hi` locale files (e.g. `config/locales/{en,hi}.yml`, `app/javascript/src/translations/{en,hi}.json`).
+- Never edit any other locale file, even when changing existing copy leaves outdated text in them; the translation workflow updates the rest.
