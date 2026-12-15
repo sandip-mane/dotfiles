@@ -2,7 +2,7 @@
 
 Posting, scheduling, editing a caption, or changing any setting on the user's Instagram account needs their explicit yes **each time**. Reading insights or checking hashtags is fine without asking.
 
-## POSTING.md (write it next to BRIEF.md)
+## POSTING.md (write it into the reel folder, `OUT_DIR`, next to the video)
 
 Reel 2's kit:
 
@@ -12,7 +12,7 @@ Self-check: song goes quiet as the rider sits up (8-10 s), slams back as the bik
 Hook text (0-5 s, upper third): "274 km/h. Then 44° of lean." | "Wait for the lean angle" | "Would you hold 44° here?"
 Caption: 274 km/h down the straight, then 44° of lean. Both straight off the dash. What's your max lean?
 Tags (all checked active): #s1000rr #trackday #leanangle #superbikesindia #buddhinternationalcircuit
-Cover: ../reel/cover.jpg   Location: Buddh International Circuit (confirm)
+Cover: cover.jpg   Location: Buddh International Circuit (confirm)
 When: Wed 16 Dec, 7:00 PM IST (backup Thu 17 Dec, 7:00 PM IST). Stay on for the first hour to reply to comments.
 ```
 
@@ -36,12 +36,12 @@ Rules behind it:
 - @leanangle.lab became a **Creator** account on 2026-12-15 (category Digital creator, hidden; not linked to Facebook). A Business account would restrict the music library.
 - Scheduling works **only in the phone app**: More options (or Advanced settings) → Schedule. Up to 75 days ahead; see it under Profile menu → Scheduled content.
 - Desktop (instagram.com) has no music picker. Meta Business Suite needs a linked Facebook account and may not offer the song. So a reel with the song can't be scheduled from the computer: the user does it on the phone.
-- To help, reveal the file in Finder for AirDrop (`open -R <file>`) and put the caption and tags in one block they can copy.
+- To help, open the reel folder in Finder for AirDrop (`open "$OUT_DIR"`) and put the caption and tags in one block they can copy.
 
 ## Next steps, once the user calls a cut final
 
 Give a short to-do list:
-1. **Get it onto the phone:** AirDrop `<name>_for_instagram.mp4` and `cover.jpg`.
+1. **Get it onto the phone:** AirDrop `<name>_for_instagram.mp4` and `cover.jpg` from `~/Downloads/Reels/Reel N/`.
 2. **Song:** in the app, add the exact song and start it on the first big bass hit. Listen once with headphones at the self-check moment. Keep the clip's own audio on, for the engine.
 3. **Hook text:** in the upper third, showing for 0–5 s.
 4. **Cover:** add `cover.jpg` from the camera roll.

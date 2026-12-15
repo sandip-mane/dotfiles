@@ -1,6 +1,6 @@
 {
   "name": "san",
   "description": "Personal PR review, suggest (GitHub or session) and approve skills, plus moto-reel for riding reels.",
-  "version": "1.2.0",
+  "version": "1.2.2",
   "author": { "name": "Sandip Mane" }
 }

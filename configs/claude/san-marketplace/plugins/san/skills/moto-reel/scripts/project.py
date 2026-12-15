@@ -4,6 +4,7 @@ import numpy as np
 from timing import ramp, rt
 
 OUT_NAME = "track_reel"
+OUT_DIR = None                # setup.sh sets it to ~/Downloads/Reels/Reel N, the next free number
 FPS = 25                      # output fps: the footage's own rate, or a divisor of it (100 fps footage -> 25)
 OW, OH = 1080, 1920
 LENGTH = 20.0                 # seconds; shot frame counts must add up to LENGTH * FPS

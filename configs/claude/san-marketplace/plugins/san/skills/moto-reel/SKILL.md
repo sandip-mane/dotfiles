@@ -25,7 +25,7 @@ This skill turns 10–20 minutes of raw riding footage into a 15–25 s vertical
 
 ### 1. Set up next to the footage
 
-Keep the project in a folder beside the clips, not in a scratchpad. Reel 1's scripts were lost that way.
+Keep the project (scripts, drafts, caches) in a folder beside the clips, not in a scratchpad; reel 1's scripts were lost that way. Finished files go to `~/Downloads/Reels/Reel N/`: `setup.sh` reserves the next free N and records it as `OUT_DIR` in `project.py`, so every re-export of this reel lands in the same folder.
 
 ```bash
 P="<footage folder>/reel_project"; mkdir -p "$P" && cp "${CLAUDE_SKILL_DIR}"/scripts/* "$P/" && cd "$P" && ./setup.sh
@@ -97,9 +97,10 @@ Fill in `ENGINE` with real-time engine segments per shot (on ramped shots, align
 
 ```bash
 .venv/bin/python go.py 1 segs/full hud && .venv/bin/python sound.py segs/full
-.venv/bin/python export.py segs/full ../reel
-.venv/bin/python check.py ../reel/<OUT_NAME>_for_instagram.mp4
-.venv/bin/python review.py ../reel/<OUT_NAME>_for_instagram.mp4 frames/final.jpg 2
+.venv/bin/python export.py segs/full              # writes to OUT_DIR
+OUT=$(.venv/bin/python -c "import project; print(project.OUT_DIR)")
+.venv/bin/python check.py "$OUT/<OUT_NAME>_for_instagram.mp4"
+.venv/bin/python review.py "$OUT/<OUT_NAME>_for_instagram.mp4" frames/final.jpg 2
 ```
 
 `check.py` tests:
@@ -114,12 +115,12 @@ Fix every FAIL. Look at each WARN; dark content under the vignette is fine. Then
 
 ### 8. Deliver
 
-The files are in `../reel/`:
+The files are in `~/Downloads/Reels/Reel N/` (`OUT_DIR`):
 - `<name>_for_instagram.mp4` has engine and whooshes only. The song is added in the app, so Instagram credits and links it.
 - `<name>_PREVIEW_with_music.mp4` is for checking only. Never upload it: a baked-in song gets muted or goes uncredited.
 - `cover.jpg`.
 
-Also write `POSTING.md` and tell the user the song, the start point and the hook options. When they call the cut final, give them the next-steps list in `${CLAUDE_SKILL_DIR}/references/posting.md`. Posting, scheduling, or changing anything on their Instagram account needs their explicit yes each time.
+Write `POSTING.md` into the same folder, so everything needed to post sits together, and tell the user the song, the start point and the hook options. When they call the cut final, give them the next-steps list in `${CLAUDE_SKILL_DIR}/references/posting.md`. Posting, scheduling, or changing anything on their Instagram account needs their explicit yes each time.
 
 ## Gotchas that cost a round on earlier reels
 
