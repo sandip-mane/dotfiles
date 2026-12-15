@@ -5,7 +5,7 @@
     {
       "name": "san",
       "source": "./plugins/san",
-      "description": "Personal PR review, suggest and approve skills."
+      "description": "Personal PR review, suggest (GitHub or session) and approve skills, plus moto-reel for riding reels."
     }
   ]
 }
