@@ -1,6 +1,6 @@
 {
   "name": "san",
-  "description": "Personal PR review, suggest (GitHub or session) and approve skills, plus moto-reel for riding reels.",
-  "version": "1.2.3",
+  "description": "Personal PR review, suggest (GitHub or session) and approve skills, worktree for worktrunk worktrees, plus moto-reel for riding reels.",
+  "version": "1.2.4",
   "author": { "name": "Sandip Mane" }
 }

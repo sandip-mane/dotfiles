@@ -42,6 +42,26 @@
           }
         ]
       }
+    ],
+    "WorktreeCreate": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "wt config plugins claude hook"
+          }
+        ]
+      }
+    ],
+    "WorktreeRemove": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "wt config plugins claude hook"
+          }
+        ]
+      }
     ]
   },
   "statusLine": {

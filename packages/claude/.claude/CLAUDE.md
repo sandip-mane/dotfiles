@@ -86,6 +86,9 @@
 - To test unreleased engine/nano/gem changes in an app, point the gem at the local checkout with `path:` by editing its existing line in the app's real `Gemfile` (inside its `source` block if it has one) and running `bundle install`, the same way frontend packages are linked with yalc in `package.json`. Never use a separate untracked Gemfile (e.g. `Gemfile.prN` with `BUNDLE_GEMFILE`) or hide the change in `.git/info/exclude`. These `Gemfile`/`Gemfile.lock` edits are temporary and never committed.
 - Every app and every worktree uses only its own database. Never point a worktree at another checkout's database or add any shared-database logic, and never insert `schema_migrations` rows or otherwise edit another checkout's database to make it fit.
 
+## Worktrees
+- Create, list and remove worktrees only with worktrunk (`wt`), following the `san:worktree` skill. Never use `git worktree add`/`remove` directly, and never run `bin/setup` in a worktree.
+
 ## Translation rules (neetozone repos)
 - Add, change or remove translation strings only in the `en` locale files (e.g. `config/locales/en.yml`, `app/javascript/src/translations/en.json`).
 - Never edit any other locale file, Hindi included, even when changing existing copy leaves outdated text in them; the translation workflow updates the rest.
