@@ -1,0 +1,161 @@
+#!/bin/bash
+# worktrunk hook for Rails apps: setup gives a neeto worktree its own databases, cloned from the
+# main checkout's with PG18's copy-on-write file_copy_method; teardown drops a worktree's databases.
+set -euo pipefail
+
+[ -d /opt/homebrew/opt/postgresql@18/bin ] && PATH="/opt/homebrew/opt/postgresql@18/bin:$PATH"
+
+CLONE="$(git rev-parse --show-toplevel)"
+cd "$CLONE"
+
+log() { echo "neeto-db: $*"; }
+
+MAIN="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
+
+db_names() {
+  (cd "$1" && ruby -ryaml -rerb -e '
+    c = YAML.safe_load(ERB.new(File.read("config/database.yml")).result, aliases: true)
+    puts c.dig("development", "database"), c.dig("test", "database")')
+}
+
+db_exists() {
+  [ "$(psql -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname = '$1'")" = 1 ]
+}
+
+write_database_yml() {
+  local toplevel branch repo prefix
+  toplevel="$(git rev-parse --show-toplevel)"
+  branch="$(git branch --show-current)"
+  repo="$(grep -oE 'neeto-[[:alnum:]_]+-web' <<<"$toplevel" | head -1 || true)"
+  [ -n "$repo" ] || repo="$(basename "$toplevel")"
+  prefix="${repo}_$(printf '%s' "$toplevel-${branch:-detached-head}" | shasum -a 256 | cut -c1-8)"
+  PREFIX="$prefix" ruby -e '
+    yml = File.read("config/database.yml.postgresql")
+    yml.sub!(%q(<%= "#{repository_name}_development" %>), "#{ENV["PREFIX"]}_development")
+    yml.sub!(%q(<%= "#{repository_name}_test" %>), "#{ENV["PREFIX"]}_test")
+    File.write("config/database.yml", yml)'
+  log "wrote config/database.yml (${prefix}_*)"
+}
+
+write_redis_config() {
+  [ -f config/redis.config.template ] && [ ! -f config/redis.config ] || return 0
+  local port
+  port="$(sed -n 's/^PORT_NUMBER=//p' .dev_launch 2>/dev/null)"
+  sed "s/<APP_PORT>/$(( ${port:-9000} - 3000 ))/" config/redis.config.template > config/redis.config
+  mkdir -p tmp/pids log
+  log "wrote config/redis.config"
+}
+
+clone_db() {
+  local src="$1" dst="$2" busy allow
+  busy="$(psql -d postgres -Atc "SELECT count(*) FROM pg_stat_activity WHERE datname = '$src'")"
+  allow="$(psql -d postgres -Atc "SELECT datallowconn FROM pg_database WHERE datname = '$src'")"
+  if [ "$busy" -gt 0 ] && [ "$allow" = t ]; then
+    log "closing $busy connection(s) to $src for the clone"
+    psql -d postgres -qc "ALTER DATABASE \"$src\" WITH ALLOW_CONNECTIONS false"
+    trap "psql -d postgres -qc 'ALTER DATABASE \"$src\" WITH ALLOW_CONNECTIONS true'" EXIT
+    psql -d postgres -qAtc "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '$src' AND pid <> pg_backend_pid()" >/dev/null
+  fi
+  PGOPTIONS="-c file_copy_method=clone" createdb -T "$src" -S FILE_COPY "$dst"
+  if [ "$busy" -gt 0 ] && [ "$allow" = t ]; then
+    psql -d postgres -qc "ALTER DATABASE \"$src\" WITH ALLOW_CONNECTIONS true"
+    trap - EXIT
+  fi
+  log "cloned $src -> $dst"
+}
+
+pending_migrations() {
+  local db="$1" dir table
+  for dir in migrate data; do
+    [ -d "db/$dir" ] || continue
+    table=schema_migrations; [ "$dir" = data ] && table=data_migrations
+    comm -23 \
+      <(ls "db/$dir" | grep -oE '^[0-9]+' | sort -u) \
+      <(psql -d "$db" -Atc "SELECT version FROM $table" 2>/dev/null | sort -u)
+  done
+}
+
+migrate() {
+  local schema_files=(db/schema.rb db/structure.sql db/data_schema.rb) dirty dumped
+  dirty="$(git ls-files -m -- "${schema_files[@]}")"
+  if [ -d db/data ]; then
+    bin/rails db:migrate:with_data
+  else
+    bin/rails db:migrate
+  fi
+  dumped="$(git ls-files -m -- "${schema_files[@]}" | grep -vxF -f <(printf '%s\n' "$dirty") || true)"
+  [ -z "$dumped" ] || git checkout -- $dumped
+}
+
+setup() {
+  [ -f config/database.yml.postgresql ] || return 0
+  [ -f config/database.yml ] || write_database_yml
+  write_redis_config
+
+  local names dev test main_names main_dev main_test
+  names="$(db_names "$CLONE")"
+  dev="$(sed -n 1p <<<"$names")"
+  test="$(sed -n 2p <<<"$names")"
+
+  if db_exists "$dev" && db_exists "$test"; then
+    log "$dev and $test already exist, leaving them as is"
+    return 0
+  fi
+
+  main_names="$([ -f "$MAIN/config/database.yml" ] && db_names "$MAIN" || true)"
+  main_dev="$(sed -n 1p <<<"$main_names")"
+  main_test="$(sed -n 2p <<<"$main_names")"
+  if [ "$dev" = "$main_dev" ] || [ "$test" = "$main_test" ]; then
+    log "config/database.yml names the main checkout's databases; refusing to share them" >&2
+    exit 1
+  fi
+
+  if ! db_exists "$dev" && { [ -z "$main_dev" ] || ! db_exists "$main_dev"; }; then
+    log "main checkout has no dev database to clone; running rake setup"
+    bundle exec rake setup
+    return 0
+  fi
+
+  if ! db_exists "$test"; then
+    if [ -n "$main_test" ] && db_exists "$main_test"; then
+      clone_db "$main_test" "$test"
+    else
+      createdb "$test"
+    fi
+  fi
+
+  if ! db_exists "$dev"; then
+    clone_db "$main_dev" "$dev"
+    if [ -n "$(pending_migrations "$dev")" ]; then
+      log "running pending migrations"
+      migrate
+    fi
+  fi
+}
+
+teardown() {
+  [ "$CLONE" != "$MAIN" ] && [ -f config/database.yml ] || return 0
+  local names dev test main_names
+  names="$(db_names "$CLONE")"
+  dev="$(sed -n 1p <<<"$names")"
+  test="$(sed -n 2p <<<"$names")"
+  main_names="$([ -f "$MAIN/config/database.yml" ] && db_names "$MAIN" || true)"
+
+  local db
+  for db in "$dev" "$test" $(psql -d postgres -Atc "SELECT datname FROM pg_database WHERE datname ~ ('^' || '$test' || '_[0-9]+$')"); do
+    [ -n "$db" ] || continue
+    if grep -qxF "$db" <<<"$main_names"; then
+      log "skipping $db: it belongs to the main checkout" >&2
+      continue
+    fi
+    db_exists "$db" || continue
+    dropdb --force "$db"
+    log "dropped $db"
+  done
+}
+
+case "${1:-}" in
+  setup) setup ;;
+  teardown) teardown ;;
+  *) echo "usage: neeto-db setup|teardown" >&2; exit 2 ;;
+esac

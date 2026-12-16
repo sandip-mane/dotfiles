@@ -1,0 +1,14 @@
+[step.copy-ignored]
+include = [".env", ".env.*", "node_modules/", ".yarn/install-state.gz", "/.bundle/", "/vendor/bundle/", "/storage/", "/.claude/settings.local.json"]
+
+[[pre-start]]
+copy = "wt step copy-ignored"
+
+[[pre-start]]
+deps = "~/.config/worktrunk/deps"
+
+[[pre-start]]
+db = "~/.config/worktrunk/neeto-db setup"
+
+[pre-remove]
+db = "~/.config/worktrunk/neeto-db teardown"

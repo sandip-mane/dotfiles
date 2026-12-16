@@ -21,6 +21,7 @@ brew "postgresql@18", restart_service: :changed
 brew "redis", restart_service: :changed
 brew "stow"
 brew "tunneltodev/tap/tunnelto"
+brew "worktrunk"
 brew "defaultbrowser"
 brew "zsh"
 

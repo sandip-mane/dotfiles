@@ -66,6 +66,7 @@ done
 
 # Init packages
 eval "$(atuin init zsh --disable-up-arrow)"
+eval "$(wt config shell init zsh)"
 
 # Skip Gatekeeper quarantine for Homebrew cask installs
 export HOMEBREW_CASK_OPTS="--no-quarantine"

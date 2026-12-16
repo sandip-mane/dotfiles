@@ -60,6 +60,7 @@ Each folder mirrors `$HOME` and is symlinked via `stow`.
 | `atuin`  | shell history config           |
 | `docker` | Docker client config           |
 | `claude` | Claude Code `CLAUDE.md`, skills, MCP servers |
+| `worktrunk` | `~/.config/worktrunk/` — worktrunk hooks: copy, deps, `neeto-db` |
 
 ### Claude Settings
 
@@ -81,6 +82,20 @@ runtime-owned `autoMode` key, and runs from both `bootstrap.sh` and `sync.sh`.
 | iTerm2         | `configs/iterm2/Default.json`           |
 | Muxy           | `configs/muxy/ghostty.conf` — terminal rendering; `configs/muxy/keymap.toml` — shortcut overrides merged into `settings.toml` |
 | RemoveMacAI    | `configs/removemacai/RemoveMacAI.mobileconfig` — Apple Intelligence off, privacy tweaks |
+
+### Worktrees ([worktrunk](https://worktrunk.dev/))
+
+`wt switch --create <branch> --base origin/main` makes a worktree next to the repo at
+`<repo>.<branch>`; `wt remove <branch>` removes it. User hooks in `packages/worktrunk` set it up:
+
+- **copy:** copy-on-write copies of the main checkout's `node_modules`, `vendor/bundle`, `.env*`
+  and other ignored files (almost no disk).
+- **deps:** `bundle install` / `yarn install` only where lockfiles differ from the main checkout's.
+- **neeto-db:** each neeto worktree gets its own databases, cloned from the main checkout's with
+  PG18's `file_copy_method = clone` (it briefly closes connections to the main checkout's database);
+  `wt remove` drops them.
+- **Claude:** the `san:worktree` skill holds the steps, and Claude Code's `WorktreeCreate` /
+  `WorktreeRemove` hooks route its own worktrees through `wt`.
 
 ### Packages & Apps
 
@@ -107,7 +122,7 @@ Sourced automatically by `.zshrc`. Organized by domain:
 | `git/aicheck.sh` | `aicheck` | Start (or resume the existing) named Claude session that investigates an issue URL, reviews its PR with `/pr-review` and lists missed cases |
 | `git/worklog.sh` | `worklog` | Print the `/work-log` output for a day (`today` default, `yesterday`, `YYYY-MM-DD`, or a range) |
 | `git/commitlog.sh` | `commitlog` | Formatted branch commit log |
-| `git/gitclean.sh` | `gitclean` | Drop each worktree's Rails database, remove all worktrees, and delete every local branch except the current one |
+| `git/gitclean.sh` | `gitclean` | Remove every worktree with `wt remove` (dropping its Rails databases) and delete every local branch except the current one |
 | `git/move_project_items.sh` | `move_project_items` | Bulk move GitHub project items |
 | `git/project_columns.sh` | `create_project_column` / `move_project_column` / `set_project_column_color` / `create_next_milestone` / `deprecate_old_milestone` | Manage GitHub project Status columns |
 | `git/bump_version.sh` | `bump_version` | Trigger a version bump PR and merge it |

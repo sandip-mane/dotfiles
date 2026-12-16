@@ -1,0 +1,27 @@
+#!/bin/bash
+# worktrunk hook: installs gems and node packages only where the new worktree's lockfiles differ from
+# what was copied over from the main checkout; nested packages only if the main checkout installed them.
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+MAIN="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
+
+log() { echo "deps: $*"; }
+
+if [ -f Gemfile.lock ] && ! bundle check >/dev/null 2>&1; then
+  log "bundle install"
+  bundle install
+fi
+
+for lock in yarn.lock */yarn.lock; do
+  [ -f "$lock" ] || continue
+  dir="$(dirname "$lock")"
+  [ "$dir" = . ] || [ -d "$MAIN/$dir/node_modules" ] || continue
+  [ -d "$dir/node_modules" ] && cmp -s "$lock" "$MAIN/$lock" && continue
+  log "yarn install in $dir"
+  if [ "$(cd "$dir" && yarn --version | cut -d. -f1)" -ge 2 ]; then
+    (cd "$dir" && yarn install --immutable)
+  else
+    (cd "$dir" && yarn install --frozen-lockfile)
+  fi
+done

@@ -1,4 +1,4 @@
-# Drops each worktree's database, removes all worktrees, then deletes every local branch except the current one
+# Removes all worktrees with wt (its pre-remove hook drops their databases), then every local branch except the current one
 gitclean() {
   local main_dir
   main_dir=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
@@ -6,11 +6,7 @@ gitclean() {
 
   local worktree
   for worktree in ${(f)"$(git worktree list --porcelain | sed -n 's/^worktree //p' | tail -n +2)"}; do
-    if [ -f "$worktree/bin/rails" ] && [ -f "$worktree/config/database.yml" ]; then
-      echo "Dropping database for $worktree"
-      (cd "$worktree" && bin/rails db:drop) || { echo "Skipping $worktree: db:drop failed"; continue; }
-    fi
-    git worktree remove --force "$worktree"
+    wt remove --foreground --force --force-delete --yes "$worktree" || echo "Skipping $worktree: removal failed"
   done
   git worktree prune
 
