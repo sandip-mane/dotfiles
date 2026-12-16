@@ -7,8 +7,8 @@ Posting, scheduling, editing a caption, or changing any setting on the user's In
 Reel 2's kit:
 
 ```
-Song: MONTAGEM COMA - Andromeda & elysian (original, not slowed). Start the reel on the first big bass hit.
-Self-check: song goes quiet as the rider sits up (8-10 s), slams back as the bike flips over (10 s).
+Song: MONTAGEM COMA - Andromeda & elysian (original, not slowed). In Instagram's song picker set the start to 0:33 (full song is 1:13): the heavy bass hit right after a short quiet gap at 0:32. Aim just past the moment the label turns 0:33 (the hit is at 0:33.15).
+Self-check: song goes quiet as the rider sits up (8-10 s), slams back exactly on the cut at 10 s as the bike flips over. Slam comes after the cut: move the start a little later. Before the cut: a little earlier.
 Hook text (0-5 s, upper third): "274 km/h. Then 44° of lean." | "Wait for the lean angle" | "Would you hold 44° here?"
 Caption: 274 km/h down the straight, then 44° of lean. Both straight off the dash. What's your max lean?
 Tags (all checked active): #s1000rr #trackday #leanangle #superbikesindia #buddhinternationalcircuit
@@ -17,7 +17,7 @@ When: Wed 16 Dec, 7:00 PM IST (backup Thu 17 Dec, 7:00 PM IST). Stay on for the 
 ```
 
 Rules behind it:
-- **Song line:** the exact title and artist, which version (original, not slowed), and where to start it. Add a self-check moment the user can hear, to confirm sync.
+- **Song line:** the exact title and artist, which version (original, not slowed), and where to start it **as Instagram's picker shows it**: full-song time, not preview time (see `sound.md`). Add the landmark just before it, and a self-check moment the user can hear, with which way to nudge.
 - **Hook options:** two or three, each a claim or a question built on the real number. The user picks one and adds it in the app.
 - **Caption:** the real numbers, ending in a question that invites comments. Reel 1 got about 2k views and 0 comments.
 - **Hashtags:** at most 5 (Instagram's cap). Search each on instagram.com first, keeping ones with active, relevant recent posts. #pegcam was dead.
@@ -42,7 +42,7 @@ Rules behind it:
 
 Give a short to-do list:
 1. **Get it onto the phone:** AirDrop `<name>_for_instagram.mp4` and `cover.jpg` from `~/Downloads/Reels/Reel N/`.
-2. **Song:** in the app, add the exact song and start it on the first big bass hit. Listen once with headphones at the self-check moment. Keep the clip's own audio on, for the engine.
+2. **Song:** in the app, add the exact song and set the start to the full-song time from `POSTING.md` (e.g. 0:33). Listen once with headphones at the self-check moment. Keep the clip's own audio on, for the engine.
 3. **Hook text:** in the upper third, showing for 0–5 s.
 4. **Cover:** add `cover.jpg` from the camera roll.
 5. **Caption, tags and location:** paste the caption and tags, and set the location.

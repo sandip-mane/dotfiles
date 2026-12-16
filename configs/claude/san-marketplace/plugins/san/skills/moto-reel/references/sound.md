@@ -18,7 +18,8 @@
    - an **estimate of the first drop** in seconds into the preview
    - a bass-energy strip, one character per 0.5 s, from ` ` (silence) to `@` (max). A drop is where it jumps to `#%@`; a dip is where it falls to `.:`.
 4. The drop estimate is within about 0.1 s of a usable start (MONTAGEM COMA: estimate 3.07 s, used 3.150 s; RAVE: estimate 15.98 s, used 16.032 s). Refine it by rendering the preview mix and watching the first cut against the hit.
-5. A 30 s preview covers a 20 s reel only if the drop comes in its first ~10 s. Otherwise shorten the reel, or tell the user the reel's song section runs past the preview so the timing is untested there.
+5. **Convert the drop to the full song's time before telling the user.** `music.py` times are seconds into the store preview, which is cut from the middle of the song, but Instagram's picker shows the full song. MONTAGEM COMA's preview starts at exactly 0:30, so its 3.15 s drop is **0:33** in Instagram. The user couldn't find it from "the first big bass hit" alone. To find the offset, match the preview against the full song: play the artist's official YouTube upload silently in Chrome through a WebAudio analyser (120 Hz low-pass, RMS every 20 ms, not connected to the speakers), then cross-correlate it with the preview's bass envelope. The true offset stands out clearly (0.98 against 0.60 for the next best). Give the user the start as the picker shows it, the landmark just before it (for reel 2, a short quiet gap at 0:32), and a self-check later in the reel.
+6. A 30 s preview covers a 20 s reel only if the drop comes in its first ~10 s. Otherwise shorten the reel, or tell the user the reel's song section runs past the preview so the timing is untested there.
 
 ## Mapping song to picture
 
