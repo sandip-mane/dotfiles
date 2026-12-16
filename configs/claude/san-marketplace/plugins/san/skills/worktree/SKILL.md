@@ -46,6 +46,8 @@ A worktree lives next to the main checkout at `<repo>.<branch>`, with `/` in the
 3. `wt remove <branch> --foreground --yes`. The hook drops its databases, and the branch is deleted when it is merged.
 4. If it refuses because of uncommitted changes or an unmerged branch, ask the user. Pass `--force` or `-D` only when they ask.
 
+The user's shell also has `wtc <branch|pr:N> [task]`, which opens Claude in a worktree, and `wtprune`, which removes merged worktrees and merged local branches in every repo under `~/Work`. Suggest them; run `wtprune` only when asked.
+
 ## Never
 
 | Don't | Because |
