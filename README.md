@@ -118,8 +118,9 @@ Sourced automatically by `.zshrc`. Organized by domain:
 | `secrets.sh` | `refresh-secrets` | Rewrite ~/.secrets from a 1Password note (`refresh-secrets "op://Vault/Item/field"` to use another) |
 | `bear.sh` | `bearin` / `bearout` | Sync Bear notes (GitHub → Bear / Bear → GitHub) |
 | `git/sendpr.sh` | `sendpr` | Create PR with issue linking |
-| `git/aireview.sh` | `aireview` | Start (or resume the existing) named Claude session running `/pr-review` on a PR URL |
-| `git/aicheck.sh` | `aicheck` | Start (or resume the existing) named Claude session that investigates an issue URL, reviews its PR with `/pr-review` and lists missed cases |
+| `git/aireview.sh` | `aireview` | Start (or resume the existing) named Claude session running `/pr-review` on a PR URL, in the PR's worktree |
+| `git/aicheck.sh` | `aicheck` | Start (or resume the existing) named Claude session that investigates an issue URL, reviews its PR with `/pr-review` and lists missed cases, in the PR's worktree |
+| `git/worktrees.sh` | `wtc` / `wtprune` | Open Claude in a worktree for a branch or `pr:N` (`wtc <branch> [task]`); remove merged worktrees and local branches in every repo under `~/Work` (`wtprune [--dry-run]`) |
 | `git/worklog.sh` | `worklog` | Print the `/work-log` output for a day (`today` default, `yesterday`, `YYYY-MM-DD`, or a range) |
 | `git/commitlog.sh` | `commitlog` | Formatted branch commit log |
 | `git/gitclean.sh` | `gitclean` | Remove every worktree with `wt remove` (dropping its Rails databases) and delete every local branch except the current one |
