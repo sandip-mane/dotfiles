@@ -134,6 +134,7 @@ Match the repo, not the textbook.
 - Fat controller: logic that belongs in a model, scope, or service.
 - Pagination on collection endpoints — check whether sibling services use a shared helper.
 - Response shape: exposing internal ids where the rest of the API uses public identifiers; human-formatted dates where consumers need ISO 8601.
+- **Edits to existing migrations.** When the PR modifies a file under `db/migrate/` or `db/data/` (`changeType: MODIFIED` in `gh pr view --json files`), report it. A migration already on the base branch has usually run in staging and production, so patching it to keep working with newer code (a stand-in model class, a guard, a rescue) changes nothing where it ran. The fix is to revert the edit and comment out the migration's body, keeping the class, the way the repo neutralizes its other run migrations (`grep -rlE "^\s+# def (up|change)" db/data db/migrate` finds them). A commented-out body also keeps fresh setups that replay every migration from failing. Confirm the migration ran with a read-only query on production, e.g. `SELECT version FROM data_migrations WHERE version = '<timestamp>'` (`schema_migrations` for `db/migrate`). If it has not run in production yet, commenting it out would skip it there: report that instead.
 - Run the repo's linters over the changed paths and report only what they *don't* catch. Say so when they're clean — it tells the author the findings are substantive, not style.
 
 ### Pass D — Frontend
@@ -267,6 +268,7 @@ Rules for the write-up:
 - Concluding "tests pass, so it works" → find the path the tests avoid.
 - Zero reuse findings in a change that adds a namespace parallel to an existing one → you have not compared them.
 - Accepting a new line because "the lines next to it do the same" → check whether that shared pattern does anything (Pass B, defensive no-ops).
+- About to list an edited migration as "checked and fine" → Pass C, edits to existing migrations.
 
 ## Rationalizations
 
@@ -281,3 +283,4 @@ Rules for the write-up:
 | "Checking sibling repos is overkill" | It is where the convention lives. It takes one `for` loop. |
 | "Frontend just needs a lint run" | Lint catches none of reusability, missing states, or accessibility. |
 | "I'll note it as a possible issue" | Verify it or label it a suspicion. Never blur the two. |
+| "Production already ran that migration, so editing it is harmless" | Harmless there, and useless. Comment out its body the way the repo does; that also keeps fresh setups working. |
