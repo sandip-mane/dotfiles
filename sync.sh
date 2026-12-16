@@ -35,6 +35,9 @@ done
 echo "Generating Claude settings..."
 "$DOTFILES/claude-settings.sh"
 
+echo "Updating Claude san plugin..."
+claude plugin update san@san-local >/dev/null || echo "  san plugin update failed; run: claude plugin update san@san-local"
+
 # Update oh-my-zsh plugins and theme
 ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
 echo "Updating oh-my-zsh plugins..."
