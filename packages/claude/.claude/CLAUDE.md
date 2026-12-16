@@ -3,7 +3,12 @@
 ## General Rules
 - When asked to plan, do NOT to create design spec docs unless the work is multi-commit or a big feature.
 - Always ask for confirmation before committing, I prefer to review the code before its committed.
+  - Exception: fixes made in response to review suggestions on an already-open PR (NeetoBugWatch, Greptile or human review comments) may be committed and pushed without asking, once tests and lint pass. Replying to those review comments and resolving their threads after the fix is pushed needs no confirmation either. Still summarize what was committed and posted afterwards.
 - Use minimal to no code comments. Prefer self-explanatory code; only add a comment when the "why" is genuinely non-obvious, and keep it to a single concise line. This overrides matching surrounding style — do NOT match the comment density of existing verbose code; new comments stay minimal even in a heavily-commented file.
+- Show times in IST (Asia/Kolkata) by default, not UTC, including timestamps from logs, CI, GitHub, deploys and DB queries.
+  - Exception: when a time belongs to a user, organization or record in another time zone (e.g. a booking or a customer's profile timezone), show both: the time in their zone (labelled) and in IST, e.g. `09:00 EST (19:30 IST)`.
+  - Keep raw UTC only where exactness requires it (e.g. query filters, cron expressions, code), and label it as UTC.
+- Never add or modify Playwright tests (e.g. `playwright-tests/`), including their POMs, helpers and constants; I am not supposed to write them. When a review bot or plan calls for one, skip it and tell me instead.
 
 ## Production Access Rules
 - Read-only production scripts/queries may run WITHOUT approval: SQL SELECTs via `neetodeploy pg cli`, and rails runner scripts that only read — ActiveRecord finders/count/pluck, inspecting records, read-only GET/list calls to external APIs.
@@ -19,9 +24,9 @@
 - While creating branches, use github issue number as prefix when available
   example: `100-login-enhancements`
 - Do not include github issue number in the commit message or PR title
+- Whenever you create a pull request or an issue, show its full link (e.g. `https://github.com/neetozone/neeto-cal-web/pull/123`) in your reply right after creating it, and again in the summary at the end of the task
 
 ## Github Pull Request Rules
-- Always create PRs as draft
 - Start description with "closes/fixes #{github_issue_number}" whenever it is available
 - Keep the description concise
 - When PR is created and changes are pushed, run commitlog and print the output
@@ -77,6 +82,10 @@
     .transform(first_arg, second_arg).commit
   ```
 
+## Local testing setup
+- To test unreleased engine/nano/gem changes in an app, point the gem at the local checkout with `path:` by editing its existing line in the app's real `Gemfile` (inside its `source` block if it has one) and running `bundle install`, the same way frontend packages are linked with yalc in `package.json`. Never use a separate untracked Gemfile (e.g. `Gemfile.prN` with `BUNDLE_GEMFILE`) or hide the change in `.git/info/exclude`. These `Gemfile`/`Gemfile.lock` edits are temporary and never committed.
+- Every app and every worktree uses only its own database. Never point a worktree at another checkout's database or add any shared-database logic, and never insert `schema_migrations` rows or otherwise edit another checkout's database to make it fit.
+
 ## Translation rules (neetozone repos)
-- Add, change or remove translation strings only in the `en` and `hi` locale files (e.g. `config/locales/{en,hi}.yml`, `app/javascript/src/translations/{en,hi}.json`).
-- Never edit any other locale file, even when changing existing copy leaves outdated text in them; the translation workflow updates the rest.
+- Add, change or remove translation strings only in the `en` locale files (e.g. `config/locales/en.yml`, `app/javascript/src/translations/en.json`).
+- Never edit any other locale file, Hindi included, even when changing existing copy leaves outdated text in them; the translation workflow updates the rest.
