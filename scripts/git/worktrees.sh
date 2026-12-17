@@ -1,15 +1,43 @@
-# Opens Claude in the worktree for a branch or pr:N, creating it (and a new branch from origin/main) when needed
+# Opens Claude in the worktree for a branch, pr:N or GitHub issue link, creating it (and a new branch from origin/main) when needed
 wtc() {
   local branch="$1"
-  [ -n "$branch" ] || { echo "usage: wtc <branch|pr:N> [task]"; return 1; }
+  [ -n "$branch" ] || { echo "usage: wtc <branch|pr:N|issue-url> [task]"; return 1; }
   shift
-  git fetch -q origin || return 1
+
+  local name="$branch"
+  if [[ "$branch" =~ '^https://github\.com/[^/]+/([^/]+)/issues/([0-9]+)' ]]; then
+    local url="$branch" repo="${match[1]}" number="${match[2]}"
+    local dir=$(_wt_repo_dir "$repo")
+    [ -n "$dir" ] || { echo "wtc: no checkout of $repo under ~/Work"; return 1; }
+    [ "$(git rev-parse --show-toplevel 2>/dev/null)" = "$dir" ] || cd "$dir" || return 1
+
+    local title body
+    title=$(gh issue view "$url" --json title -q .title) || return 1
+    body=$(gh issue view "$url" --json body -q .body | head -c 4000)
+    local short=$(claude -p --model haiku --no-session-persistence --tools "" -- \
+      "Write a title of at most 45 characters for this GitHub issue that says what the work is about. Reply with the title only.
+
+Title: $title
+
+Body:
+$body" 2>/dev/null)
+    [ -n "$short" ] || short="$title"
+    name="$number - $short"
+
+    git fetch -q origin || return 1
+    branch=$(git for-each-ref --format='%(refname:lstrip=2)' "refs/heads/$number-*" | head -1)
+    [ -n "$branch" ] || branch=$(git for-each-ref --format='%(refname:lstrip=3)' "refs/remotes/origin/$number-*" | head -1)
+    [ -n "$branch" ] || branch="$number-$(print -r -- "$short" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/^-*//; s/-*$//')"
+    (( $# )) || set -- "Lets look into $url"
+  else
+    git fetch -q origin || return 1
+  fi
 
   local create=()
   if [[ "$branch" != pr:* ]] && ! git show-ref --quiet "refs/heads/$branch" "refs/remotes/origin/$branch"; then
     create=(--create --base origin/main)
   fi
-  wt switch "$branch" $create --yes -x claude -- --name "$branch" "$@"
+  wt switch "$branch" $create --yes -x claude -- --name "$name" "$@"
 }
 
 # Removes worktrees and branches already merged into main, dropping their databases, in every repo under ~/Work
