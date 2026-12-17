@@ -11,6 +11,7 @@ wtc() {
     [ -n "$dir" ] || { echo "wtc: no checkout of $repo under ~/Work"; return 1; }
     [ "$(git rev-parse --show-toplevel 2>/dev/null)" = "$dir" ] || cd "$dir" || return 1
 
+    print -P "%F{cyan}◎ Naming worktree for issue %B#$number%b...%f"
     local title body
     title=$(gh issue view "$url" --json title -q .title) || return 1
     body=$(gh issue view "$url" --json body -q .body | head -c 4000)
