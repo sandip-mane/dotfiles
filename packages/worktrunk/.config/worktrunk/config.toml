@@ -4,10 +4,8 @@ include = [".env", ".env.*", "node_modules/", ".yarn/install-state.gz", "/.bundl
 [[pre-start]]
 copy = "wt step copy-ignored"
 
-[[pre-start]]
+[post-start]
 deps = "~/.config/worktrunk/deps"
-
-[[pre-start]]
 db = "~/.config/worktrunk/neeto-db setup"
 
 [pre-remove]
