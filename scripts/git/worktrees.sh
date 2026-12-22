@@ -15,20 +15,20 @@ wtc() {
     local title body
     title=$(gh issue view "$url" --json title -q .title) || return 1
     body=$(gh issue view "$url" --json body -q .body | head -c 4000)
-    local short=$(claude -p --model haiku --no-session-persistence --tools "" -- \
-      "Write a title of at most 45 characters for this GitHub issue that says what the work is about. Reply with the title only.
+    local slug=$(claude -p --model haiku --no-session-persistence --tools "" -- \
+      "Name a git branch for this GitHub issue in 2 to 4 lowercase words joined by hyphens, at most 30 characters, e.g. api-booking-cutoffs. Reply with the branch name only, nothing else.
 
 Title: $title
 
 Body:
-$body" 2>/dev/null)
-    [ -n "$short" ] || short="$title"
-    name="$number - $short"
+$body" 2>/dev/null | head -1 | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/^-*//; s/-*$//')
+    (( ${#slug} >= 3 && ${#slug} <= 30 )) && [[ "$slug" != *-*-*-*-* ]] || slug="issue"
+    [ "$slug" = "issue" ] && name="$number - $title" || name="$number - ${slug//-/ }"
 
     git fetch -q origin || return 1
     branch=$(git for-each-ref --format='%(refname:lstrip=2)' "refs/heads/$number-*" | head -1)
     [ -n "$branch" ] || branch=$(git for-each-ref --format='%(refname:lstrip=3)' "refs/remotes/origin/$number-*" | head -1)
-    [ -n "$branch" ] || branch="$number-$(print -r -- "$short" | tr '[:upper:]' '[:lower:]' | tr -cs 'a-z0-9' '-' | sed 's/^-*//; s/-*$//')"
+    [ -n "$branch" ] || branch="$number-$slug"
     (( $# )) || set -- "Lets look into $url"
   else
     git fetch -q origin || return 1
